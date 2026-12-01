@@ -12,6 +12,21 @@ export const normalizeCardLabel = (label) => {
 }
 
 /**
+ * Creates a gift card's status from what was found on it, in the order saved cards already use
+ * @param {Object} claims (Optional) The found claims, in discoverSpendableKeyClaims result format
+ * @param {Number} lastCheckedAt (Optional) When the gift card was checked
+ */
+const createGiftCardStatus = (claims = {}, lastCheckedAt = null) => ({
+  currencies: claims.currencies || [],
+  identities: claims.identities || [],
+  redeemed: claims.redeemed === true,
+  claimInfo: claims.claimInfo || null,
+  identityLookupError: claims.identityLookupError || null,
+  hasMempoolTransactions: claims.hasMempoolTransactions === true,
+  lastCheckedAt
+})
+
+/**
  * Creates a new gift card object from a created spendable key
  * @param {String} chainTicker Chain the gift card is on
  * @param {String} label Label the user gave the gift card
@@ -28,21 +43,13 @@ export const getNewGiftCard = (chainTicker, label, createResult) => {
     uri,
     createdAt: Date.now(),
     sharedAt: null,
-    status: {
-      currencies: [],
-      identities: [],
-      redeemed: false,
-      claimInfo: null,
-      identityLookupError: null,
-      hasMempoolTransactions: false,
-      lastCheckedAt: null
-    },
+    status: createGiftCardStatus(),
     fundingHistory: []
   }
 }
 
 export const hasGiftCardClaims = (giftCard) => {
-  const status = giftCard != null ? giftCard.status : null
+  const status = giftCard?.status
 
   return (
     status != null &&
@@ -51,7 +58,7 @@ export const hasGiftCardClaims = (giftCard) => {
 }
 
 export const hasGiftCardBeenRedeemed = (giftCard) => {
-  return giftCard != null && giftCard.status != null && giftCard.status.redeemed === true
+  return giftCard?.status?.redeemed === true
 }
 
 export const getGiftCardClaimInfo = (giftCard) => {
@@ -84,7 +91,7 @@ export const hasPendingGiftCardFunding = (giftCard) => {
 }
 
 export const hasGiftCardBeenShared = (giftCard) => {
-  return giftCard != null && Number(giftCard.sharedAt) > 0
+  return Number(giftCard?.sharedAt) > 0
 }
 
 // A shared gift card is single-use, so it can only be funded once
@@ -100,23 +107,18 @@ export const markGiftCardShared = (giftCard, sharedAt = Date.now()) => {
 }
 
 export const hasGiftCardIdentityLookupError = (giftCard) => {
-  const status = giftCard != null ? giftCard.status : null
+  const identityLookupError = giftCard?.status?.identityLookupError
 
-  return (
-    status != null &&
-    typeof status.identityLookupError === 'string' &&
-    status.identityLookupError.length > 0
-  )
+  return typeof identityLookupError === 'string' && identityLookupError.length > 0
 }
 
 export const hasGiftCardMempoolTransactions = (giftCard) => {
-  return giftCard != null && giftCard.status != null && giftCard.status.hasMempoolTransactions === true
+  return giftCard?.status?.hasMempoolTransactions === true
 }
 
 export const canDeleteGiftCard = (giftCard) => {
   return (
-    giftCard != null &&
-    giftCard.status != null &&
+    giftCard?.status != null &&
     !hasPendingGiftCardFunding(giftCard) &&
     !hasGiftCardClaims(giftCard) &&
     !hasGiftCardIdentityLookupError(giftCard)
@@ -229,26 +231,9 @@ export const refreshGiftCardStatus = async (giftCard) => {
 
   if (claimsRes.msg !== API_SUCCESS) throw new Error(claimsRes.result)
 
-  const {
-    currencies,
-    identities,
-    redeemed,
-    claimInfo,
-    identityLookupError,
-    hasMempoolTransactions
-  } = claimsRes.result
-
   return {
     ...giftCard,
-    status: {
-      currencies: currencies || [],
-      identities: identities || [],
-      redeemed: redeemed === true,
-      claimInfo: claimInfo || null,
-      identityLookupError: identityLookupError || null,
-      hasMempoolTransactions: hasMempoolTransactions === true,
-      lastCheckedAt: Date.now()
-    },
+    status: createGiftCardStatus(claimsRes.result, Date.now()),
     fundingHistory
   }
 }

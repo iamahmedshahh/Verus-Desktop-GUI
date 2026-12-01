@@ -169,7 +169,7 @@ class FundGiftCardForm extends React.Component {
       setContinueDisabled(
         Object.keys(formErrors.fundAmounts).length > 0 ||
           formErrors.selection.length > 0 ||
-          (giftCard != null && giftCard.encrypted && password.length === 0)
+          (giftCard?.encrypted === true && password.length === 0)
       );
     })
   }
@@ -272,7 +272,7 @@ class FundGiftCardForm extends React.Component {
       selectedIds,
       funds: this.getSelectedFunds(),
       identities: this.getSelectedIdentities(),
-      password: giftCard != null && giftCard.encrypted ? password : undefined
+      password: giftCard?.encrypted ? password : undefined
     });
   }
 

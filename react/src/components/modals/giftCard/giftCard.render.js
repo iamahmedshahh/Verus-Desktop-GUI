@@ -106,7 +106,7 @@ export const GiftCardRenderLoading = function() {
     loadingText =
       formStep !== ENTER_DATA
         ? "Submitting signed gift card funding transactions..."
-        : giftCard != null && giftCard.encrypted
+        : giftCard?.encrypted
         ? "Decrypting and verifying gift card address..."
         : "Verifying gift card address..."
   }
