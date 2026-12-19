@@ -3,6 +3,7 @@ import VerusIdStyles from './verusId.styles'
 import {
   DASHBOARD,
   GIFT_CARDS,
+  CONNECTED_APPS,
   CHAIN_FALLBACK_IMAGE,
   ADD_DEFAULT_COIN,
   POST_SYNC
@@ -135,6 +136,12 @@ export const IdTabsRender = function() {
             icon: 'fa-gift',
             onClick: () => this.openGiftCards(),
             isActive: () => this.props.mainPathArray.includes(GIFT_CARDS)
+          },
+          {
+            title: "Connected Apps",
+            icon: 'fa-link',
+            onClick: () => this.openConnectedApps(),
+            isActive: () => this.props.mainPathArray.includes(CONNECTED_APPS)
           }
         ]
       : []),

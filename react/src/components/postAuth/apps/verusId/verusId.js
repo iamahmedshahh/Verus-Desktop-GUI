@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import {
   DASHBOARD,
   GIFT_CARDS,
+  CONNECTED_APPS,
   IS_VERUS,
   ID_POSTFIX,
   NATIVE,
@@ -13,6 +14,7 @@ import {
 } from "../../../../util/constants/componentConstants";
 import Dashboard from './dashboard/dashboard'
 import GiftCards from './giftCards/giftCards'
+import ConnectedApps from './connectedApps/connectedApps'
 import {
   IdCardRender,
   IdTabsRender
@@ -31,6 +33,7 @@ import HelpIcon from '@material-ui/icons/Help';
 const COMPONENT_MAP = {
   [DASHBOARD]: <Dashboard />,
   [GIFT_CARDS]: <GiftCards />,
+  [CONNECTED_APPS]: <ConnectedApps />,
 }
 
 class VerusId extends React.Component {
@@ -53,6 +56,7 @@ class VerusId extends React.Component {
     this.openId = this.openId.bind(this)
     this.openDashboard = this.openDashboard.bind(this)
     this.openGiftCards = this.openGiftCards.bind(this)
+    this.openConnectedApps = this.openConnectedApps.bind(this)
     this.updateSearchTerm = this.updateSearchTerm.bind(this)
     this.closeSearchModal = this.closeSearchModal.bind(this)
     this.openSearchModal = this.openSearchModal.bind(this)
@@ -214,6 +218,17 @@ class VerusId extends React.Component {
       }
     }, () => {
       this.props.dispatch(setMainNavigationPath(`${getPathParent(this.props.mainPathArray)}/${GIFT_CARDS}`))
+    })
+  }
+
+  openConnectedApps() {
+    this.setState({
+      activeId: {
+        chainTicker: null,
+        idIndex: null
+      }
+    }, () => {
+      this.props.dispatch(setMainNavigationPath(`${getPathParent(this.props.mainPathArray)}/${CONNECTED_APPS}`))
     })
   }
 

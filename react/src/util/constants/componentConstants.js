@@ -192,6 +192,7 @@ export const UNLOCK_PROFILE = 'unlock_profile'
 export const APPS = 'apps'
 export const DASHBOARD = 'dashboard'
 export const GIFT_CARDS = 'gift_cards'
+export const CONNECTED_APPS = 'connected_apps'
 export const FIX_CHARACTER = '|'
 export const CHAIN_POSTFIX = 'chain'
 export const ID_POSTFIX = 'identity'
@@ -497,6 +498,9 @@ export const API_FUND_SPENDABLE_KEY_PREFLIGHT = "verusid/giftcard/fund_spendable
 export const API_FUND_SPENDABLE_KEY = "verusid/giftcard/fund_spendable_key"
 export const API_REDEEM_SPENDABLE_KEY = "verusid/giftcard/redeem_spendable_key"
 export const API_DISCOVER_SPENDABLE_KEY_CLAIMS = "verusid/generic/discover_spendable_key_claims"
+export const API_LIST_CONNECTED_APPS = "verusid/generic/list_connected_apps"
+export const API_PREVIEW_REMOVE_CONNECTED_APP = "verusid/generic/preview_remove_connected_app"
+export const API_REMOVE_CONNECTED_APP = "verusid/generic/remove_connected_app"
 
 // Add Coin modal constants
 export const ADD_DEFAULT_COIN = 'add_default_preset'
