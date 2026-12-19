@@ -12,6 +12,8 @@ import {
 } from '../../../../../actions/actionDispatchers';
 import { listConnectedApps, removeConnectedApp } from '../../../../../util/api/wallet/walletCalls';
 
+const pendingRevocations = new Map()
+
 class ConnectedApps extends React.Component {
   constructor(props) {
     super(props);
@@ -27,6 +29,8 @@ class ConnectedApps extends React.Component {
     this.showAlert = this.showAlert.bind(this)
     this.refresh = this.refresh.bind(this)
     this.appKey = this.appKey.bind(this)
+    this.revoking = this.revoking.bind(this)
+    this.clearConfirmedRevocations = this.clearConfirmedRevocations.bind(this)
     this.confirmRevoke = this.confirmRevoke.bind(this)
     this.revoke = this.revoke.bind(this)
   }
@@ -43,6 +47,23 @@ class ConnectedApps extends React.Component {
     return `${identity.identityID}:${app.appID}:${app.delegateID}`
   }
 
+  revoking(identity, app) {
+    return pendingRevocations.has(this.appKey(identity, app))
+  }
+
+  clearConfirmedRevocations(identities) {
+    const unread = new Set(
+      identities.filter(identity => identity.problems.length > 0).map(identity => identity.identityID)
+    )
+    const listed = new Set(
+      identities.flatMap(identity => identity.apps.map(app => this.appKey(identity, app)))
+    )
+
+    for (const key of pendingRevocations.keys()) {
+      if (!listed.has(key) && !unread.has(key.split(':')[0])) pendingRevocations.delete(key)
+    }
+  }
+
   async refresh() {
     if (this.state.loading) return
 
@@ -52,6 +73,7 @@ class ConnectedApps extends React.Component {
       const res = await listConnectedApps()
       if (res.msg !== API_SUCCESS) throw new Error(res.result)
 
+      this.clearConfirmedRevocations(res.result.identities)
       this.setState({ chainTicker: res.result.chainTicker, identities: res.result.identities })
     } catch (e) {
       this.setState({ error: e.message || "Unable to read connected apps." })
@@ -61,7 +83,7 @@ class ConnectedApps extends React.Component {
   }
 
   async confirmRevoke(identity, app) {
-    if (this.state.busyApp != null) return
+    if (this.state.busyApp != null || this.revoking(identity, app)) return
 
     this.setState({ busyApp: this.appKey(identity, app) })
 
@@ -107,7 +129,7 @@ class ConnectedApps extends React.Component {
   }
 
   async revoke(identity, app, networkFee) {
-    if (this.state.busyApp != null) return
+    if (this.state.busyApp != null || this.revoking(identity, app)) return
 
     this.setState({ busyApp: this.appKey(identity, app) })
 
@@ -121,6 +143,7 @@ class ConnectedApps extends React.Component {
         networkFee
       )
       if (res.msg !== API_SUCCESS) throw new Error(res.result)
+      if (res.result.txid != null) pendingRevocations.set(this.appKey(identity, app), res.result.txid)
 
       this.showAlert(
         "Revocation Submitted",

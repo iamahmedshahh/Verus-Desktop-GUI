@@ -50,6 +50,7 @@ export const ConnectedAppsRender = function() {
           ))}
           {identity.apps.map(app => {
             const busy = busyApp === this.appKey(identity, app)
+            const revoking = this.revoking(identity, app)
 
             return (
               <div
@@ -71,10 +72,10 @@ export const ConnectedAppsRender = function() {
                   variant="outlined"
                   color="secondary"
                   size="small"
-                  disabled={busyApp != null}
+                  disabled={busyApp != null || revoking}
                   onClick={() => this.confirmRevoke(identity, app)}
                 >
-                  {busy ? <CircularProgress size={16} /> : "Revoke"}
+                  {busy ? <CircularProgress size={16} /> : revoking ? "Revocation pending" : "Revoke"}
                 </Button>
               </div>
             )
