@@ -1,7 +1,7 @@
-diff --git a/node_modules/bs58/lib/bs58.js b/node_modules/bs58/lib/bs58.js
+diff --git a/lib/bs58.js b/lib/bs58.js
 index b523a25..3257f6f 100644
---- a/node_modules/bs58/lib/bs58.js
-+++ b/node_modules/bs58/lib/bs58.js
+--- a/lib/bs58.js
++++ b/lib/bs58.js
 @@ -43,7 +43,7 @@ function encode(buffer) {
  }
  
