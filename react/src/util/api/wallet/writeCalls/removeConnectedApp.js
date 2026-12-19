@@ -8,6 +8,7 @@ import {
 
 export const removeConnectedApp = async (
   preview = true,
+  chainTicker,
   identity,
   appID,
   delegateID,
@@ -18,8 +19,8 @@ export const removeConnectedApp = async (
       NATIVE,
       preview ? API_PREVIEW_REMOVE_CONNECTED_APP : API_REMOVE_CONNECTED_APP,
       preview
-        ? { identity, appID, delegateID }
-        : { identity, appID, delegateID, networkFee },
+        ? { chainTicker, identity, appID, delegateID }
+        : { chainTicker, identity, appID, delegateID, networkFee },
       POST,
       true
     );

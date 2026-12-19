@@ -18,6 +18,7 @@ class ConnectedApps extends React.Component {
 
     this.state = {
       loading: false,
+      chainTicker: null,
       identities: [],
       error: null,
       busyApp: null
@@ -51,7 +52,7 @@ class ConnectedApps extends React.Component {
       const res = await listConnectedApps()
       if (res.msg !== API_SUCCESS) throw new Error(res.result)
 
-      this.setState({ identities: res.result })
+      this.setState({ chainTicker: res.result.chainTicker, identities: res.result.identities })
     } catch (e) {
       this.setState({ error: e.message || "Unable to read connected apps." })
     }
@@ -65,7 +66,13 @@ class ConnectedApps extends React.Component {
     this.setState({ busyApp: this.appKey(identity, app) })
 
     try {
-      const res = await removeConnectedApp(true, identity.identityID, app.appID, app.delegateID)
+      const res = await removeConnectedApp(
+        true,
+        this.state.chainTicker,
+        identity.identityID,
+        app.appID,
+        app.delegateID
+      )
       if (res.msg !== API_SUCCESS) throw new Error(res.result)
 
       if (res.result.removed) {
@@ -107,6 +114,7 @@ class ConnectedApps extends React.Component {
     try {
       const res = await removeConnectedApp(
         false,
+        this.state.chainTicker,
         identity.identityID,
         app.appID,
         app.delegateID,
