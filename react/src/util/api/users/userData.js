@@ -11,6 +11,7 @@ import {
   LOG_OUT,
   BACKUP_USERS,
   API_LOGIN_USER,
+  API_LOGOUT_USER,
   CHECK_AUTHENTICATION
 } from "../../constants/componentConstants";
 
@@ -112,6 +113,7 @@ export const checkAuthentication = async (mode) => {
  */
 export const logoutUser = async () => {
   try {
+    await apiPost(API_LOGOUT_USER, {})
     const electrumLogoutResult = await getApiData(ELECTRUM, LOG_OUT, {}, POST)
     const ethLogoutResult = await getApiData(ETH, LOG_OUT, {}, POST)
     const erc20LogoutResult = await getApiData(ERC20, LOG_OUT, {}, POST)
