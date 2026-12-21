@@ -67,6 +67,11 @@ export const ConnectedAppsRender = function() {
                   <div style={{ fontSize: 12, color: "rgb(111,111,111)" }}>
                     {`Instance: ${app.delegateName}`}
                   </div>
+                  {app.storage != null && app.storage.length > 0 && (
+                    <div style={{ fontSize: 12, color: "rgb(111,111,111)" }}>
+                      {`Shared storage: ${app.storage.map(storage => storage.name).join(", ")}`}
+                    </div>
+                  )}
                 </div>
                 <Button
                   variant="outlined"
@@ -76,6 +81,41 @@ export const ConnectedAppsRender = function() {
                   onClick={() => this.confirmRevoke(identity, app)}
                 >
                   {busy ? <CircularProgress size={16} /> : revoking ? "Revocation pending" : "Revoke"}
+                </Button>
+              </div>
+            )
+          })}
+          {(identity.storage || []).map(storage => {
+            const target = this.storageTarget(storage)
+            const busy = busyApp === this.appKey(identity, target)
+            const revoking = this.revoking(identity, target)
+
+            return (
+              <div
+                key={`storage:${storage.identityID}`}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  paddingTop: 12
+                }}
+              >
+                <div style={{ overflow: "hidden" }}>
+                  <div style={{ fontWeight: 600 }}>{storage.name}</div>
+                  <div style={{ fontSize: 12, color: "rgb(111,111,111)" }}>
+                    {storage.apps.length > 0
+                      ? `Storage shared with: ${storage.apps.join(", ")}`
+                      : "Shared storage with no approval left. An app key may still be on it."}
+                  </div>
+                </div>
+                <Button
+                  variant="outlined"
+                  color="secondary"
+                  size="small"
+                  disabled={busyApp != null || revoking}
+                  onClick={() => this.confirmRevoke(identity, target)}
+                >
+                  {busy ? <CircularProgress size={16} /> : revoking ? "Removal pending" : "Remove app access"}
                 </Button>
               </div>
             )

@@ -12,15 +12,16 @@ export const removeConnectedApp = async (
   identity,
   appID,
   delegateID,
-  networkFee
+  networkFee,
+  storageID
 ) => {
   try {
     return await getApiData(
       NATIVE,
       preview ? API_PREVIEW_REMOVE_CONNECTED_APP : API_REMOVE_CONNECTED_APP,
       preview
-        ? { chainTicker, identity, appID, delegateID }
-        : { chainTicker, identity, appID, delegateID, networkFee },
+        ? { chainTicker, identity, appID, delegateID, storageID }
+        : { chainTicker, identity, appID, delegateID, storageID, networkFee },
       POST,
       true
     );
